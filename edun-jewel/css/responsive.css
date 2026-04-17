@@ -1,0 +1,423 @@
+/* ============================================================
+   EDUN JEWEL — responsive.css
+   Responsive Styles — Tablet & Mobile
+   ============================================================ */
+
+/* ============================================================
+   TABLET — max 1024px
+   ============================================================ */
+@media (max-width: 1024px) {
+
+  :root {
+    --container-pad: 32px;
+    --space-8: 96px;
+    --space-9: 120px;
+  }
+
+  /* Hero */
+  .hero-content {
+    grid-template-columns: 1fr;
+    gap: 60px;
+  }
+
+  .hero-right {
+    display: none;
+  }
+
+  .hero-left {
+    max-width: 100%;
+  }
+
+  /* Work grid */
+  .work-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .work-card:nth-child(2) {
+    grid-row: auto;
+  }
+
+  .work-card.large .work-card-image { min-height: 360px; }
+
+  /* Footer */
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+  }
+
+  /* Section header */
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  /* Services */
+  .services-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Testimonials */
+  .testimonials-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* About split */
+  .about-split {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+
+  .about-image-wrap {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* Philosophy */
+  .philosophy-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Case study */
+  .case-body {
+    grid-template-columns: 1fr;
+  }
+
+  .case-sidebar {
+    display: none;
+  }
+
+  /* Results */
+  .results-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Services page */
+  .service-full-top {
+    grid-template-columns: 1fr;
+  }
+
+  .service-full-info {
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  /* Services process */
+  .services-process-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .services-process-grid::after {
+    display: none;
+  }
+
+  /* Contact */
+  .contact-grid {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+
+  /* FAQ */
+  .faq-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Portfolio */
+  .portfolio-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Credentials */
+  .credentials-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Case image grid */
+  .case-image-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   MOBILE — max 768px
+   ============================================================ */
+@media (max-width: 768px) {
+
+  :root {
+    --container-pad: 20px;
+    --space-7: 64px;
+    --space-8: 72px;
+    --space-9: 80px;
+  }
+
+  /* Navbar */
+  .navbar-nav,
+  .navbar-cta {
+    display: none;
+  }
+
+  .hamburger {
+    display: flex;
+  }
+
+  .mobile-menu {
+    display: flex;
+  }
+
+  /* Typography */
+  .display-xl {
+    font-size: clamp(40px, 10vw, 60px);
+  }
+
+  .display-lg {
+    font-size: clamp(32px, 8vw, 48px);
+  }
+
+  .display-md {
+    font-size: clamp(26px, 7vw, 38px);
+  }
+
+  /* Hero */
+  .hero {
+    padding: 120px 0 80px;
+  }
+
+  .hero-stats {
+    gap: 24px;
+  }
+
+  .hero-stat-value {
+    font-size: 22px;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* Work grid */
+  .work-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .work-card:nth-child(n) {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .work-card.large .work-card-image { min-height: 280px; }
+
+  /* Services */
+  .services-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Testimonials */
+  .testimonials-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Trust logos */
+  .trust-logos {
+    gap: 24px;
+  }
+
+  /* CTA Banner */
+  .cta-banner-inner {
+    padding: 48px 28px;
+  }
+
+  .cta-banner-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Footer */
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+  }
+
+  .footer-legal {
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Page hero */
+  .page-hero {
+    padding: 120px 0 60px;
+  }
+
+  /* Philosophy */
+  .philosophy-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Services page */
+  .service-full-info,
+  .service-full-meta {
+    padding: 32px;
+  }
+
+  /* Services process */
+  .services-process-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  /* Portfolio */
+  .portfolio-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Case meta */
+  .case-meta-bar {
+    gap: 24px;
+  }
+
+  /* Results */
+  .results-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Contact form */
+  .contact-form-wrap {
+    padding: 28px 24px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  /* Back to top + WhatsApp */
+  .back-to-top {
+    right: 80px;
+    bottom: 24px;
+  }
+
+  .whatsapp-float {
+    bottom: 24px;
+    right: 24px;
+    width: 50px;
+    height: 50px;
+  }
+
+  /* Marquee */
+  .marquee-item {
+    font-size: 11px;
+    padding: 0 16px;
+  }
+
+  /* Hero badge */
+  .hero-badge {
+    font-size: 11px;
+  }
+
+  /* Section label */
+  .section-label {
+    font-size: 10px;
+  }
+
+  /* Process items */
+  .services-process-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* FAQ */
+  .faq-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   SMALL MOBILE — max 480px
+   ============================================================ */
+@media (max-width: 480px) {
+
+  :root {
+    --container-pad: 16px;
+  }
+
+  .mobile-menu a {
+    font-size: 28px;
+  }
+
+  .btn-lg {
+    font-size: 14px;
+    padding: 14px 28px;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero-stats {
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .trust-logos {
+    gap: 16px;
+  }
+
+  .trust-logo {
+    font-size: 14px;
+  }
+
+  .case-meta-bar {
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .results-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .contact-list .contact-item {
+    align-items: flex-start;
+  }
+
+  .back-to-top {
+    display: none;
+  }
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .marquee-track {
+    animation: none;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print {
+  .navbar,
+  footer,
+  .whatsapp-float,
+  .back-to-top,
+  .cta-banner { display: none; }
+
+  body { background: white; color: black; }
+}
