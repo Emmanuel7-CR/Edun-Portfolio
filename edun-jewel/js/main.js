@@ -1,444 +1,278 @@
 /* ============================================================
    EDUN JEWEL — main.js
-   All JavaScript functionality
+   Lightweight, performance-optimised interactions
+   Removed: cursor glow rAF loop, card tilt mousemove,
+            hero parallax, typed effect
+   Kept:    navbar, mobile menu, scroll reveal, filters,
+            FAQ, counters, case TOC, contact form, marquee
    ============================================================ */
 
 'use strict';
 
-// ============================================================
-// UTILS
-// ============================================================
+const $ = (sel, ctx = document) => ctx.querySelector(sel);
+const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
 
-const $ = (selector, ctx = document) => ctx.querySelector(selector);
-const $$ = (selector, ctx = document) => [...ctx.querySelectorAll(selector)];
-
-// ============================================================
-// NAVBAR — scroll behavior & active state
-// ============================================================
-
+/* ----------------------------------------------------------
+   NAVBAR — scroll + active link
+---------------------------------------------------------- */
 function initNavbar() {
   const navbar = $('.navbar');
   if (!navbar) return;
 
-  // Scroll class
-  const onScroll = () => {
-    navbar.classList.toggle('scrolled', window.scrollY > 40);
-    updateBackToTop();
-  };
-
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
-  // Active link highlight
-  const navLinks = $$('.navbar-nav a');
-  const currentPath = window.location.pathname.split('/').pop() || 'index.html';
-  navLinks.forEach(link => {
-    const href = link.getAttribute('href');
-    if (href === currentPath || (currentPath === '' && href === 'index.html')) {
-      link.classList.add('active');
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(() => {
+        navbar.classList.toggle('scrolled', window.scrollY > 40);
+        updateBackToTop();
+        ticking = false;
+      });
+      ticking = true;
     }
+  }, { passive: true });
+
+  navbar.classList.toggle('scrolled', window.scrollY > 40);
+
+  const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+  $$('.navbar-nav a').forEach(link => {
+    if (link.getAttribute('href') === currentPath) link.classList.add('active');
   });
 }
 
-// ============================================================
-// MOBILE MENU
-// ============================================================
-
+/* ----------------------------------------------------------
+   MOBILE MENU
+---------------------------------------------------------- */
 function initMobileMenu() {
   const hamburger = $('.hamburger');
-  const mobileMenu = $('.mobile-menu');
+  const menu = $('.mobile-menu');
   const closeBtn = $('.mobile-menu-close');
-
-  if (!hamburger || !mobileMenu) return;
+  if (!hamburger || !menu) return;
 
   const open = () => {
-    mobileMenu.style.display = 'flex';
-    requestAnimationFrame(() => mobileMenu.classList.add('open'));
+    menu.style.display = 'flex';
+    requestAnimationFrame(() => menu.classList.add('open'));
     document.body.style.overflow = 'hidden';
   };
 
   const close = () => {
-    mobileMenu.classList.remove('open');
+    menu.classList.remove('open');
     document.body.style.overflow = '';
-    setTimeout(() => {
-      if (!mobileMenu.classList.contains('open')) {
-        mobileMenu.style.display = 'none';
-      }
-    }, 300);
+    setTimeout(() => { if (!menu.classList.contains('open')) menu.style.display = 'none'; }, 280);
   };
 
   hamburger.addEventListener('click', open);
   closeBtn?.addEventListener('click', close);
   $$('.mobile-menu a').forEach(a => a.addEventListener('click', close));
-
-  // Close on backdrop
-  mobileMenu.addEventListener('click', (e) => {
-    if (e.target === mobileMenu) close();
-  });
+  menu.addEventListener('click', e => { if (e.target === menu) close(); });
 }
 
-// ============================================================
-// SCROLL REVEAL
-// ============================================================
-
+/* ----------------------------------------------------------
+   SCROLL REVEAL — simple, fast, no layout thrash
+---------------------------------------------------------- */
 function initScrollReveal() {
-  const revealElements = $$('.reveal');
-  if (!revealElements.length) return;
+  const els = $$('.reveal');
+  if (!els.length) return;
 
-  const observer = new IntersectionObserver((entries) => {
+  // Immediately reveal anything already in view
+  const reveal = (entries, obs) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
+        obs.unobserve(entry.target);
       }
     });
-  }, {
-    threshold: 0.08,
-    rootMargin: '0px 0px -60px 0px'
+  };
+
+  const obs = new IntersectionObserver(reveal, {
+    threshold: 0.05,
+    rootMargin: '0px 0px -40px 0px'
   });
 
-  revealElements.forEach(el => observer.observe(el));
+  els.forEach(el => obs.observe(el));
 }
 
-// ============================================================
-// BACK TO TOP
-// ============================================================
-
+/* ----------------------------------------------------------
+   BACK TO TOP
+---------------------------------------------------------- */
 function initBackToTop() {
   const btn = $('.back-to-top');
   if (!btn) return;
-
-  btn.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 }
 
 function updateBackToTop() {
   const btn = $('.back-to-top');
-  if (!btn) return;
-  btn.classList.toggle('visible', window.scrollY > 400);
+  if (btn) btn.classList.toggle('visible', window.scrollY > 400);
 }
 
-// ============================================================
-// PORTFOLIO FILTER
-// ============================================================
-
+/* ----------------------------------------------------------
+   PORTFOLIO FILTER — instant show/hide, simple fade
+---------------------------------------------------------- */
 function initPortfolioFilter() {
-  const filterBtns = $$('.filter-btn');
-  const portfolioItems = $$('.portfolio-item');
+  const btns = $$('.filter-btn');
+  const items = $$('.portfolio-item');
+  if (!btns.length || !items.length) return;
 
-  if (!filterBtns.length || !portfolioItems.length) return;
-
-  filterBtns.forEach(btn => {
+  btns.forEach(btn => {
     btn.addEventListener('click', () => {
       const filter = btn.dataset.filter;
-
-      // Update active state
-      filterBtns.forEach(b => b.classList.remove('active'));
+      btns.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
 
-      // Filter items with stagger animation
-      portfolioItems.forEach((item, i) => {
-        const category = item.dataset.category;
-        const show = filter === 'all' || category === filter;
-
-        if (show) {
+      items.forEach(item => {
+        const match = filter === 'all' || item.dataset.category === filter;
+        if (match) {
           item.classList.remove('hidden');
-          item.style.opacity = '0';
-          item.style.transform = 'translateY(20px)';
-          setTimeout(() => {
-            item.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
-            item.style.opacity = '1';
-            item.style.transform = 'translateY(0)';
-          }, i * 60);
         } else {
-          item.style.opacity = '0';
-          item.style.transform = 'translateY(10px)';
-          setTimeout(() => {
-            item.classList.add('hidden');
-          }, 300);
+          item.classList.add('hidden');
         }
       });
     });
   });
 }
 
-// ============================================================
-// FAQ ACCORDION
-// ============================================================
-
+/* ----------------------------------------------------------
+   FAQ ACCORDION
+---------------------------------------------------------- */
 function initFAQ() {
-  const faqItems = $$('.faq-item');
+  $$('.faq-item').forEach(item => {
+    const q = item.querySelector('.faq-question');
+    const a = item.querySelector('.faq-answer');
+    if (!q || !a) return;
 
-  faqItems.forEach(item => {
-    const question = item.querySelector('.faq-question');
-    const answer = item.querySelector('.faq-answer');
-
-    if (!question || !answer) return;
-
-    question.addEventListener('click', () => {
+    q.addEventListener('click', () => {
       const isOpen = item.classList.contains('open');
 
       // Close all
-      faqItems.forEach(fi => {
+      $$('.faq-item').forEach(fi => {
         fi.classList.remove('open');
         const ans = fi.querySelector('.faq-answer');
         if (ans) ans.style.maxHeight = '0';
       });
 
-      // Toggle clicked
+      // Open clicked
       if (!isOpen) {
         item.classList.add('open');
-        answer.style.maxHeight = answer.scrollHeight + 'px';
+        a.style.maxHeight = a.scrollHeight + 'px';
       }
     });
   });
 }
 
-// ============================================================
-// HERO COUNTER ANIMATION
-// ============================================================
-
-function animateCounters() {
+/* ----------------------------------------------------------
+   COUNTERS — fires once when visible
+---------------------------------------------------------- */
+function initCounters() {
   const counters = $$('.counter');
+  if (!counters.length) return;
 
-  const observer = new IntersectionObserver((entries) => {
+  const obs = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
-
       const el = entry.target;
       const target = parseInt(el.dataset.target, 10);
       const suffix = el.dataset.suffix || '';
-      const duration = 1800;
+      const duration = 1200;
       const start = performance.now();
+      const ease = t => 1 - Math.pow(1 - t, 3);
 
-      const easeOut = (t) => 1 - Math.pow(1 - t, 3);
-
-      const update = (now) => {
-        const progress = Math.min((now - start) / duration, 1);
-        el.textContent = Math.floor(easeOut(progress) * target) + suffix;
-        if (progress < 1) requestAnimationFrame(update);
+      const tick = now => {
+        const p = Math.min((now - start) / duration, 1);
+        el.textContent = Math.floor(ease(p) * target) + suffix;
+        if (p < 1) requestAnimationFrame(tick);
         else el.textContent = target + suffix;
       };
 
-      requestAnimationFrame(update);
-      observer.unobserve(el);
+      requestAnimationFrame(tick);
+      obs.unobserve(el);
     });
   }, { threshold: 0.5 });
 
-  counters.forEach(c => observer.observe(c));
+  counters.forEach(c => obs.observe(c));
 }
 
-// ============================================================
-// CASE STUDY TOC — active section tracking
-// ============================================================
-
+/* ----------------------------------------------------------
+   CASE STUDY TOC
+---------------------------------------------------------- */
 function initCaseTOC() {
-  const tocLinks = $$('.case-toc-link');
+  const links = $$('.case-toc-link');
   const sections = $$('.case-content section[id]');
+  if (!links.length || !sections.length) return;
 
-  if (!tocLinks.length || !sections.length) return;
-
-  const observer = new IntersectionObserver((entries) => {
+  const obs = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         const id = entry.target.id;
-        tocLinks.forEach(link => {
-          link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
-        });
+        links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === `#${id}`));
       }
     });
   }, { threshold: 0.4, rootMargin: '-80px 0px -60% 0px' });
 
-  sections.forEach(s => observer.observe(s));
+  sections.forEach(s => obs.observe(s));
 
-  // Smooth scroll
-  tocLinks.forEach(link => {
-    link.addEventListener('click', (e) => {
+  links.forEach(link => {
+    link.addEventListener('click', e => {
       e.preventDefault();
       const target = $(link.getAttribute('href'));
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
 }
 
-// ============================================================
-// CONTACT FORM
-// ============================================================
-
+/* ----------------------------------------------------------
+   CONTACT FORM — simulated submit
+---------------------------------------------------------- */
 function initContactForm() {
   const form = $('.contact-form');
   if (!form) return;
 
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', e => {
     e.preventDefault();
-
     const btn = form.querySelector('.form-submit');
-    const originalText = btn.innerHTML;
-
-    // Simulate submission
+    const orig = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = `<span>Sending...</span>`;
+    btn.innerHTML = '<span>Sending…</span>';
 
     setTimeout(() => {
-      btn.innerHTML = `<span>✓ Message Sent!</span>`;
+      btn.innerHTML = '<span>✓ Message Sent!</span>';
       btn.style.background = '#4CAF50';
-
       setTimeout(() => {
         btn.disabled = false;
-        btn.innerHTML = originalText;
+        btn.innerHTML = orig;
         btn.style.background = '';
         form.reset();
       }, 3000);
-    }, 1500);
+    }, 1200);
   });
 }
 
-// ============================================================
-// PARALLAX SUBTLE (Hero)
-// ============================================================
 
-function initHeroParallax() {
-  const heroBg = $('.hero-bg-img');
-  if (!heroBg) return;
 
-  const onScroll = () => {
-    const scrollY = window.scrollY;
-    if (scrollY < window.innerHeight) {
-      heroBg.style.transform = `translateY(${scrollY * 0.2}px)`;
-    }
-  };
-
-  window.addEventListener('scroll', onScroll, { passive: true });
-}
-
-// ============================================================
-// CARD TILT EFFECT (subtle)
-// ============================================================
-
-function initCardTilt() {
-  const cards = $$('.work-card, .service-card, .portfolio-item');
-
-  cards.forEach(card => {
-    card.addEventListener('mousemove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width - 0.5) * 6;
-      const y = ((e.clientY - rect.top) / rect.height - 0.5) * -6;
-      card.style.transform = `perspective(800px) rotateY(${x}deg) rotateX(${y}deg) translateY(-6px)`;
-    });
-
-    card.addEventListener('mouseleave', () => {
-      card.style.transform = '';
-    });
-  });
-}
-
-// ============================================================
-// CURSOR GLOW (desktop only)
-// ============================================================
-
-function initCursorGlow() {
-  if (window.innerWidth < 1024) return;
-
-  const cursor = document.createElement('div');
-  cursor.className = 'cursor-glow';
-  cursor.style.cssText = `
-    position: fixed;
-    width: 300px;
-    height: 300px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(80,201,206,0.04) 0%, transparent 70%);
-    pointer-events: none;
-    z-index: 999;
-    transform: translate(-50%, -50%);
-    transition: opacity 0.3s;
-    will-change: left, top;
-  `;
-  document.body.appendChild(cursor);
-
-  let curX = 0, curY = 0;
-  let posX = 0, posY = 0;
-
-  document.addEventListener('mousemove', (e) => {
-    curX = e.clientX;
-    curY = e.clientY;
-  });
-
-  const animateCursor = () => {
-    posX += (curX - posX) * 0.1;
-    posY += (curY - posY) * 0.1;
-    cursor.style.left = posX + 'px';
-    cursor.style.top = posY + 'px';
-    requestAnimationFrame(animateCursor);
-  };
-
-  animateCursor();
-}
-
-// ============================================================
-// MARQUEE — duplicate items for seamless loop
-// ============================================================
-
+/* ----------------------------------------------------------
+   MARQUEE — CSS-driven, just handle pause on hover
+---------------------------------------------------------- */
 function initMarquee() {
-  const tracks = $$('.marquee-track');
-  tracks.forEach(track => {
-    // Items are already duplicated in HTML for seamless loop
-    // Add hover pause
-    const section = track.closest('.marquee-section');
-    if (section) {
-      section.addEventListener('mouseenter', () => track.style.animationPlayState = 'paused');
-      section.addEventListener('mouseleave', () => track.style.animationPlayState = 'running');
-    }
+  $$('.marquee-section').forEach(section => {
+    const track = section.querySelector('.marquee-track');
+    if (!track) return;
+    section.addEventListener('mouseenter', () => track.style.animationPlayState = 'paused');
+    section.addEventListener('mouseleave', () => track.style.animationPlayState = 'running');
   });
 }
 
-// ============================================================
-// TYPED TEXT EFFECT (hero)
-// ============================================================
+/* ----------------------------------------------------------
+   DYNAMIC COPYRIGHT YEAR
+---------------------------------------------------------- */
+function initCopyrightYear() {
+  const yearEl = $('#copyright-year');
+  if (!yearEl) return;
 
-function initTyped() {
-  const el = $('.typed-text');
-  if (!el) return;
-
-  const words = ['Brand Identity', 'Visual Stories', 'Premium Designs', 'Iconic Brands'];
-  let wordIndex = 0;
-  let charIndex = 0;
-  let isDeleting = false;
-
-  const type = () => {
-    const currentWord = words[wordIndex];
-
-    if (isDeleting) {
-      el.textContent = currentWord.substring(0, charIndex - 1);
-      charIndex--;
-    } else {
-      el.textContent = currentWord.substring(0, charIndex + 1);
-      charIndex++;
-    }
-
-    if (!isDeleting && charIndex === currentWord.length) {
-      isDeleting = true;
-      setTimeout(type, 1800);
-      return;
-    }
-
-    if (isDeleting && charIndex === 0) {
-      isDeleting = false;
-      wordIndex = (wordIndex + 1) % words.length;
-    }
-
-    setTimeout(type, isDeleting ? 60 : 100);
-  };
-
-  type();
+  yearEl.textContent = new Date().getFullYear();
 }
 
-// ============================================================
-// INIT ALL
-// ============================================================
-
+/* ----------------------------------------------------------
+   INIT
+---------------------------------------------------------- */
 document.addEventListener('DOMContentLoaded', () => {
   initNavbar();
   initMobileMenu();
@@ -446,18 +280,9 @@ document.addEventListener('DOMContentLoaded', () => {
   initBackToTop();
   initPortfolioFilter();
   initFAQ();
-  animateCounters();
+  initCounters();
   initCaseTOC();
   initContactForm();
-  initHeroParallax();
   initMarquee();
-  initTyped();
-  initCursorGlow();
-  // Tilt only on non-touch devices
-  if (!('ontouchstart' in window)) initCardTilt();
-});
-
-// Also trigger on load for any lazy-loaded content
-window.addEventListener('load', () => {
-  initScrollReveal();
+  initCopyrightYear();
 });

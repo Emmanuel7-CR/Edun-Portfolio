@@ -76,16 +76,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Noise texture overlay */
-body::before {
-  content: '';
-  position: fixed;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  pointer-events: none;
-  z-index: 1000;
-  opacity: 0.025;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+/* Scrollbar hidden — all browsers */
+html {
+  scrollbar-width: none;        /* Firefox */
+  -ms-overflow-style: none;     /* IE / Edge */
+}
+html::-webkit-scrollbar {
+  display: none;                /* Chrome / Safari / Opera */
 }
 
 a {
@@ -434,13 +431,15 @@ h1, h2, h3, h4, h5, h6 {
     radial-gradient(ellipse 60% 80% at 0% 100%, rgba(46,56,46,0.3) 0%, transparent 60%);
 }
 
+/* Replaced animated grid-lines with a static SVG pattern — no repaint */
 .hero-grid-lines {
   position: absolute;
   inset: 0;
-  background-image: 
-    linear-gradient(rgba(80,201,206,0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(80,201,206,0.04) 1px, transparent 1px);
+  background-image:
+    linear-gradient(rgba(80,201,206,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(80,201,206,0.03) 1px, transparent 1px);
   background-size: 80px 80px;
+  pointer-events: none;
 }
 
 .hero-content {
@@ -594,7 +593,8 @@ h1, h2, h3, h4, h5, h6 {
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee 28s linear infinite;
+  animation: marquee 32s linear infinite;
+  will-change: transform;
 }
 
 .marquee-item {
@@ -618,8 +618,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 @keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
 }
 
 /* ============================================================
@@ -683,11 +683,12 @@ h1, h2, h3, h4, h5, h6 {
   overflow: hidden;
   background: var(--surface);
   cursor: pointer;
-  transition: transform 0.4s var(--ease-smooth);
+  transition: box-shadow 0.3s ease;
+  contain: layout paint;
 }
 
 .work-card:hover {
-  transform: translateY(-8px);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.35);
 }
 
 .work-card:nth-child(1) {
@@ -711,11 +712,11 @@ h1, h2, h3, h4, h5, h6 {
   min-height: 280px;
   object-fit: cover;
   display: block;
-  transition: transform 0.6s var(--ease-smooth);
+  transition: transform 0.5s ease;
 }
 
 .work-card:hover .work-card-image {
-  transform: scale(1.05);
+  transform: scale(1.03);
 }
 
 .work-card-overlay {
@@ -1148,19 +1149,22 @@ footer {
    ============================================================ */
 .reveal {
   opacity: 0;
-  transform: translateY(32px);
-  transition: opacity 0.7s var(--ease-smooth), transform 0.7s var(--ease-smooth);
+  transform: translateY(16px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  will-change: opacity, transform;
 }
 
 .reveal.visible {
   opacity: 1;
   transform: translateY(0);
+  will-change: auto;
 }
 
-.reveal-delay-1 { transition-delay: 0.1s; }
-.reveal-delay-2 { transition-delay: 0.2s; }
-.reveal-delay-3 { transition-delay: 0.3s; }
-.reveal-delay-4 { transition-delay: 0.4s; }
+/* Shorter stagger delays — less perceived lag */
+.reveal-delay-1 { transition-delay: 0.07s; }
+.reveal-delay-2 { transition-delay: 0.14s; }
+.reveal-delay-3 { transition-delay: 0.21s; }
+.reveal-delay-4 { transition-delay: 0.28s; }
 
 /* ============================================================
    UTILITY CLASSES
