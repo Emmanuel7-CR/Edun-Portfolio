@@ -46,24 +46,29 @@ function initMobileMenu() {
   const hamburger = $('.hamburger');
   const menu = $('.mobile-menu');
   const closeBtn = $('.mobile-menu-close');
+
   if (!hamburger || !menu) return;
 
-  const open = () => {
-    menu.style.display = 'flex';
-    requestAnimationFrame(() => menu.classList.add('open'));
+  const openMenu = () => {
+    menu.classList.add('open');
     document.body.style.overflow = 'hidden';
   };
 
-  const close = () => {
+  const closeMenu = () => {
     menu.classList.remove('open');
     document.body.style.overflow = '';
-    setTimeout(() => { if (!menu.classList.contains('open')) menu.style.display = 'none'; }, 280);
   };
 
-  hamburger.addEventListener('click', open);
-  closeBtn?.addEventListener('click', close);
-  $$('.mobile-menu a').forEach(a => a.addEventListener('click', close));
-  menu.addEventListener('click', e => { if (e.target === menu) close(); });
+  hamburger.addEventListener('click', openMenu);
+  closeBtn?.addEventListener('click', closeMenu);
+
+  $$('.mobile-menu a').forEach(link => {
+    link.addEventListener('click', closeMenu);
+  });
+
+  menu.addEventListener('click', e => {
+    if (e.target === menu) closeMenu();
+  });
 }
 
 /* ----------------------------------------------------------
